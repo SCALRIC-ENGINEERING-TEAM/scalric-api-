@@ -1,33 +1,75 @@
-# dependencies
+# ─── Dependencies ──────────────────────────────────────────────
 node_modules/
+.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
 .pnpm-store/
 
-# builds
-.next/
-out/
-dist/
-build/
-coverage/
-storybook-static/
+# ─── Build output and generated files ─────────────────────────
+/dist/
+/build/
+/out/
+/.next/
 *.tsbuildinfo
 
-# env (only .env.example is committed; secrets live in the cloud secret manager)
+# ─── Environment and secrets (only .env.example is committed) ─
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+*.crt
+*.p12
+secrets/
 
-# logs and OS
+# ─── Local database and Supabase tooling ──────────────────────
+/supabase/.branches/
+/supabase/.temp/
+/supabase/.env
+*.sqlite
+*.sqlite3
+
+# ─── Testing and quality reports ──────────────────────────────
+/coverage/
+/.nyc_output/
+/test-results/
+/playwright-report/
+
+# ─── Logs ─────────────────────────────────────────────────────
+logs/
 *.log
 npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ─── Deployment tooling and caches ────────────────────────────
+.vercel/
+.turbo/
+.cache/
+.eslintcache
+
+# ─── Editor, IDE and tooling folders (personal, not part of the product) ─
+.vscode/
+.idea/
+.github/
+*.swp
+*.swo
+
+# ─── Operating system files ───────────────────────────────────
 .DS_Store
 Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
 
-# editors
-.vscode/*
-!.vscode/extensions.json
-.idea/
-
-# test output
-playwright-report/
-test-results/
-.lighthouseci/
+# ─── Temporary files ──────────────────────────────────────────
+tmp/
+temp/
+*.tmp
+*.bak
+*.orig
