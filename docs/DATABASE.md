@@ -11,15 +11,15 @@ The whole website is stored as data. Every page is a record with a type, a count
 
 ## What exists today
 
-| Object                                | Notes                                                                  |
-| ------------------------------------- | ---------------------------------------------------------------------- |
-| Extensions: `pg_trgm`, `unaccent`, `citext` | Fuzzy search, accent-insensitive search, case-insensitive text   |
-| Enums                                 | `content_status`, `page_type`, `product_kind`, `post_type`, `job_type`, `lead_type`, `ad_channel`, `redirect_type`, `created_via`, `app_role`, `application_status` |
-| `countries`                           | `us` (default), `uk`, `au`, `in`. Locale, hreflang, currency, path prefix, compliance |
-| `industries`, `verticals`             | 6 industries, 18 business types                                        |
-| `products`, `vertical_products`       | 48 products, each SaaS or AI-native, linked to the business types they fit |
-| `services`                            | Build and advise-and-run service lines                                 |
-| Trigger functions                     | `set_updated_at`, `bump_version` (optimistic locking), `prevent_hard_delete` |
+| Object                                      | Notes                                                                                                                                                               |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Extensions: `pg_trgm`, `unaccent`, `citext` | Fuzzy search, accent-insensitive search, case-insensitive text                                                                                                      |
+| Enums                                       | `content_status`, `page_type`, `product_kind`, `post_type`, `job_type`, `lead_type`, `ad_channel`, `redirect_type`, `created_via`, `app_role`, `application_status` |
+| `countries`                                 | `us` (default), `uk`, `au`, `in`. Locale, hreflang, currency, path prefix, compliance                                                                               |
+| `industries`, `verticals`                   | 6 industries, 18 business types                                                                                                                                     |
+| `products`, `vertical_products`             | 48 products, each SaaS or AI-native, linked to the business types they fit                                                                                          |
+| `services`                                  | Build and advise-and-run service lines                                                                                                                              |
+| Trigger functions                           | `set_updated_at`, `bump_version` (optimistic locking), `prevent_hard_delete`                                                                                        |
 
 ## Rules the schema enforces
 

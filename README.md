@@ -5,7 +5,7 @@
 **Backend API and content database for Scalric.**
 The single source of truth for pages, products, posts, jobs, leads, redirects, authentication and webhooks.
 
-![NestJS](https://img.shields.io/badge/NestJS-planned-E0234E?logo=nestjs&logoColor=white)
+![NestJS](https://img.shields.io/badge/NestJS_12-ESM-E0234E?logo=nestjs&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A522-5FA04E?logo=nodedotjs&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Supabase-4169E1?logo=postgresql&logoColor=white)
@@ -32,7 +32,7 @@ The single source of truth for pages, products, posts, jobs, leads, redirects, a
 - [Database](#database)
 - [API design](#api-design)
 - [Roles and access](#roles-and-access)
-- [Planned structure](#planned-structure)
+- [Project structure](#project-structure)
 - [Branches and releases](#branches-and-releases)
 - [Documentation](#documentation)
 - [Contributing](#contributing)
@@ -47,14 +47,17 @@ Because content lives here as data, adding a product, an industry or a country i
 
 ## Status
 
-| Area                                             | State       |
-| ------------------------------------------------ | ----------- |
-| Database foundations (enums, catalogue, countries) | Drafted as migrations |
-| Remaining tables (pages, posts, jobs, leads and more) | Next        |
-| Row-level security policies and publish checks   | Next        |
-| NestJS application, OpenAPI contract, queues     | Planned     |
+| Area                                                                                         | State                 |
+| -------------------------------------------------------------------------------------------- | --------------------- |
+| Project setup: NestJS 12, strict TypeScript, ESLint, Prettier, Vitest, Dockerfile            | Done                  |
+| Boots with health check, security headers, rate limiting, input validation, one error format | Done                  |
+| Environment validated at start-up; OpenAPI docs in development                               | Done                  |
+| 21 feature modules registered as empty scaffolds                                             | Done                  |
+| Database foundations (enums, catalogue, countries)                                           | Drafted as migrations |
+| Remaining tables, row-level security, publish checks                                         | Next                  |
+| Endpoints and business logic                                                                 | Next                  |
 
-The migrations in `supabase/migrations/` have not yet been applied to a live Supabase project. Apply and test them locally first (see [Getting started](#getting-started)).
+The migrations in `supabase/migrations/` have not yet been applied to a live Supabase project. Apply and test them locally first.
 
 ## Architecture
 
@@ -71,18 +74,18 @@ Scalric One   ── writes (service account) ─▶ ┘       │
 
 ## Tech stack
 
-| Area           | Choice                                                         |
-| -------------- | -------------------------------------------------------------- |
-| Runtime        | Node.js 22 LTS                                                 |
-| Framework      | NestJS, TypeScript (strict) — planned                          |
-| Database       | PostgreSQL on Supabase, versioned SQL migrations               |
-| Cache / queues | Redis with BullMQ                                              |
-| API style      | REST, versioned under `/v1/`, described by an OpenAPI schema   |
+| Area           | Choice                                                                      |
+| -------------- | --------------------------------------------------------------------------- |
+| Runtime        | Node.js 22 LTS                                                              |
+| Framework      | NestJS 12 (ESM), TypeScript 6 (strict), Vitest for tests                    |
+| Database       | PostgreSQL on Supabase, versioned SQL migrations                            |
+| Cache / queues | Redis with BullMQ                                                           |
+| API style      | REST, versioned under `/v1/`, described by an OpenAPI schema                |
 | Auth           | Admins: email login with MFA. Systems: API keys or OAuth client credentials |
-| Storage        | S3-compatible object storage with a CDN                        |
-| Search         | PostgreSQL full-text first; Meilisearch or Algolia if needed   |
-| Email          | Postmark or Resend                                             |
-| Spam control   | Cloudflare Turnstile on public forms                           |
+| Storage        | S3-compatible object storage with a CDN                                     |
+| Search         | PostgreSQL full-text first; Meilisearch or Algolia if needed                |
+| Email          | Postmark or Resend                                                          |
+| Spam control   | Cloudflare Turnstile on public forms                                        |
 
 ## Getting started
 
@@ -92,46 +95,70 @@ Scalric One   ── writes (service account) ─▶ ┘       │
 - **Docker** and the **Supabase CLI** (for a local database)
 - **Git**
 
-### Run the database locally
+### Run the API
 
 ```bash
 nvm use                       # Node 22, pinned in .nvmrc
+npm ci                        # install exact locked dependencies
 cp .env.example .env.local    # then fill in values (never commit it)
+npm run start:dev             # http://localhost:4000/v1/health
+```
+
+On Windows PowerShell, use `Copy-Item .env.example .env.local`. The first compile can take about a minute; later starts are fast. The server reads `.env.local` automatically.
+
+With the server running (outside production), the interactive API docs are at `/v1/docs` and the OpenAPI schema at `/v1/docs-json`.
+
+### Run the database locally
+
+```bash
 supabase start                # local PostgreSQL through the Supabase CLI
 supabase db reset             # apply every migration from scratch
 ```
 
-On Windows PowerShell, use `Copy-Item .env.example .env.local`.
+### Scripts
 
-The NestJS application is added in a later change. Until then, the migrations are the source of truth for the data model.
+| Command                | Description                                                           |
+| ---------------------- | --------------------------------------------------------------------- |
+| `npm run start:dev`    | Compile and run with automatic restart                                |
+| `npm run build`        | Compile to `dist/`                                                    |
+| `npm start`            | Run the compiled build                                                |
+| `npm test`             | Run the tests                                                         |
+| `npm run lint`         | ESLint. Must report zero problems                                     |
+| `npm run typecheck`    | TypeScript check, no output                                           |
+| `npm run format:check` | Check formatting (`npm run format` fixes it)                          |
+| `npm run validate`     | Lint, typecheck, format check, tests and build. Run before every push |
+
+### Docker
+
+A multi-stage `Dockerfile` builds a small production image that runs as a non-root user: `docker build -t scalric-api .`
 
 ## Environment variables
 
 Documented in [`.env.example`](.env.example). Only that file is committed. Real values live in your host's secret manager.
 
-| Variable                      | Purpose                                                |
-| ----------------------------- | ------------------------------------------------------ |
-| `PORT`, `NODE_ENV`            | Server port and environment                            |
-| `DATABASE_URL`                | PostgreSQL connection string                           |
-| `SUPABASE_URL`                | Supabase project URL                                   |
-| `SUPABASE_ANON_KEY`           | Public key (read access limited by row-level security) |
-| `SUPABASE_SERVICE_ROLE_KEY`   | **Server only.** Bypasses row-level security. Never expose |
-| `REDIS_URL`                   | Queue and cache connection                             |
-| `WEB_REVALIDATE_URL`          | Where `scalric-web` receives revalidation webhooks     |
-| `WEBHOOK_SIGNING_SECRET`      | Signs outgoing webhooks                                |
-| `TURNSTILE_SECRET_KEY`        | Verifies spam-protection tokens                        |
-| `META_CAPI_ACCESS_TOKEN`, `META_PIXEL_ID` | Server-side ad conversion events            |
-| `SENTRY_DSN`                  | Error monitoring                                       |
+| Variable                                  | Purpose                                                    |
+| ----------------------------------------- | ---------------------------------------------------------- |
+| `PORT`, `NODE_ENV`                        | Server port and environment                                |
+| `DATABASE_URL`                            | PostgreSQL connection string                               |
+| `SUPABASE_URL`                            | Supabase project URL                                       |
+| `SUPABASE_ANON_KEY`                       | Public key (read access limited by row-level security)     |
+| `SUPABASE_SERVICE_ROLE_KEY`               | **Server only.** Bypasses row-level security. Never expose |
+| `REDIS_URL`                               | Queue and cache connection                                 |
+| `WEB_REVALIDATE_URL`                      | Where `scalric-web` receives revalidation webhooks         |
+| `WEBHOOK_SIGNING_SECRET`                  | Signs outgoing webhooks                                    |
+| `TURNSTILE_SECRET_KEY`                    | Verifies spam-protection tokens                            |
+| `META_CAPI_ACCESS_TOKEN`, `META_PIXEL_ID` | Server-side ad conversion events                           |
+| `SENTRY_DSN`                              | Error monitoring                                           |
 
 ## Database
 
 Migrations are plain SQL in [`supabase/migrations/`](supabase/migrations), applied in filename order.
 
-| Migration                                  | What it does                                                     |
-| ------------------------------------------ | ---------------------------------------------------------------- |
-| `…000001_extensions_and_enums.sql`         | Extensions, status and type enums, shared trigger functions      |
-| `…000002_catalog.sql`                      | Countries, industries, business types, products, services, indexes |
-| `…000003_seed_countries.sql`               | Seeds the US (default), UK, Australia and India                  |
+| Migration                          | What it does                                                       |
+| ---------------------------------- | ------------------------------------------------------------------ |
+| `…000001_extensions_and_enums.sql` | Extensions, status and type enums, shared trigger functions        |
+| `…000002_catalog.sql`              | Countries, industries, business types, products, services, indexes |
+| `…000003_seed_countries.sql`       | Seeds the US (default), UK, Australia and India                    |
 
 Full detail, including the rules the schema enforces, is in [docs/DATABASE.md](docs/DATABASE.md).
 
@@ -148,31 +175,39 @@ Example endpoints (planned): `GET /v1/public/pages/{country}/{slug}`, `GET /v1/p
 
 ## Roles and access
 
-| Role      | Can do                                                     |
-| --------- | ---------------------------------------------------------- |
-| Author    | Create and edit own drafts, submit for review              |
-| Editor    | Edit any post or page, fix SEO fields, approve             |
-| Publisher | Publish, schedule, unpublish                               |
-| HR        | Create, edit and close jobs; view applications             |
-| Marketing | Create ad landing pages and campaigns                      |
-| SEO       | Manage the keyword map, redirects and schema               |
-| Admin     | Everything, plus users and keys                            |
+| Role      | Can do                                         |
+| --------- | ---------------------------------------------- |
+| Author    | Create and edit own drafts, submit for review  |
+| Editor    | Edit any post or page, fix SEO fields, approve |
+| Publisher | Publish, schedule, unpublish                   |
+| HR        | Create, edit and close jobs; view applications |
+| Marketing | Create ad landing pages and campaigns          |
+| SEO       | Manage the keyword map, redirects and schema   |
+| Admin     | Everything, plus users and keys                |
 
 Other systems (such as Scalric One) use **service accounts** with narrow scopes. Keys can be rotated or revoked one at a time, and every call is logged with the account name.
 
-## Planned structure
+## Project structure
 
 ```text
 scalric-api/
-├── supabase/
-│   └── migrations/        versioned SQL (exists today)
-├── docs/                  database and branching guides
-├── src/                   planned
-│   ├── modules/           auth, pages, products, posts, jobs, leads, redirects, webhooks, audit …
-│   ├── common/            guards, validation, errors, pagination
-│   └── jobs/              queue workers
-├── test/                  unit, integration and contract tests (planned)
-└── openapi/               generated API schema (planned)
+├── src/
+│   ├── main.ts               boot: security headers, /v1 prefix, validation, error format, docs
+│   ├── app.module.ts         root module, rate limiting
+│   ├── config/               environment validation (fails fast on bad config)
+│   ├── common/
+│   │   ├── filters/          one error shape for every failure
+│   │   └── pagination/       keyset pagination query and response types
+│   ├── health/               liveness check
+│   └── modules/              one folder per concern (21), each an empty registered module:
+│                             auth, users, roles, service-accounts, pages, products, industries,
+│                             services, posts, authors, categories, jobs, applications, leads,
+│                             forms, campaigns, redirects, countries, media, webhooks, audit
+├── test/                     unit and contract tests
+├── supabase/migrations/      versioned SQL (the data model)
+├── docs/                     database and branching guides
+├── Dockerfile                production image
+└── eslint.config.mjs  tsconfig*.json  vitest.config.ts  nest-cli.json
 ```
 
 ## Branches and releases
@@ -189,12 +224,12 @@ Work flows `kaif-dev → development → staging → main`. See [docs/BRANCHING.
 
 ## Documentation
 
-| Document                                     | What it covers                                  |
-| -------------------------------------------- | ----------------------------------------------- |
-| [docs/DATABASE.md](docs/DATABASE.md)         | Data model, rules, indexing and migration policy |
-| [docs/BRANCHING.md](docs/BRANCHING.md)       | Branch model, promotion and hotfixes            |
-| [CONTRIBUTING.md](CONTRIBUTING.md)           | How to work on this repository                  |
-| [SECURITY.md](SECURITY.md)                   | How to report a vulnerability                   |
+| Document                               | What it covers                                   |
+| -------------------------------------- | ------------------------------------------------ |
+| [docs/DATABASE.md](docs/DATABASE.md)   | Data model, rules, indexing and migration policy |
+| [docs/BRANCHING.md](docs/BRANCHING.md) | Branch model, promotion and hotfixes             |
+| [CONTRIBUTING.md](CONTRIBUTING.md)     | How to work on this repository                   |
+| [SECURITY.md](SECURITY.md)             | How to report a vulnerability                    |
 
 ## Contributing
 
