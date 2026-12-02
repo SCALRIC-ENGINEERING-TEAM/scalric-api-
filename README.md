@@ -34,6 +34,6 @@ openapi/        generated API schema
 - No hard deletes — unpublishing creates a 301 or 410 first. Every record keeps version history.
 - Optimistic locking via record version; stale saves return a conflict.
 - Signed webhooks: post.published, post.unpublished, job.published, job.closed, page.updated, redirect.changed, lead.created, application.created.
-- Personal data encrypted at rest, regional storage (US, UK, AU), retention rules.
+- Personal data encrypted at rest, regional storage (US, UK, AU, IN), retention rules. India region (for example Mumbai) is to be confirmed with the engineering lead and legal.
 
 See `../Scalric_Website_Technical_Specification.pdf`.
