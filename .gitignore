@@ -1,0 +1,33 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# builds
+.next/
+out/
+dist/
+build/
+coverage/
+storybook-static/
+*.tsbuildinfo
+
+# env (only .env.example is committed; secrets live in the cloud secret manager)
+.env
+.env.*
+!.env.example
+
+# logs and OS
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# editors
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# test output
+playwright-report/
+test-results/
+.lighthouseci/
