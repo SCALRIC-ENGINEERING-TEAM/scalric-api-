@@ -9,6 +9,9 @@ const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
 
+  // Browser origins allowed to call the public API, comma separated.
+  WEB_ORIGINS: z.string().default('http://localhost:3000'),
+
   // Database (Supabase PostgreSQL). Required once the data layer is wired in.
   DATABASE_URL: z.string().optional(),
   SUPABASE_URL: z.string().optional(),
