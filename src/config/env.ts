@@ -9,11 +9,17 @@ const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
 
+  // Browser origins allowed to call the public API, comma separated.
+  WEB_ORIGINS: z.string().default('http://localhost:3000'),
+
   // Database (Supabase PostgreSQL). Required once the data layer is wired in.
   DATABASE_URL: z.string().optional(),
   SUPABASE_URL: z.string().optional(),
   SUPABASE_ANON_KEY: z.string().optional(),
   SUPABASE_SERVICE_ROLE_KEY: z.string().optional(),
+
+  // Bearer key the admin backend presents to read the inbox. Unset leaves the admin routes closed.
+  ADMIN_API_KEY: z.string().min(32).optional(),
 
   // Queues and webhooks
   REDIS_URL: z.string().optional(),

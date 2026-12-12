@@ -14,6 +14,11 @@ async function bootstrap() {
   // Security headers, a versioned URL space, strict input validation, one error shape.
   app.use(helmet());
   app.setGlobalPrefix('v1');
+  app.enableCors({
+    origin: env.WEB_ORIGINS.split(',').map((o) => o.trim()),
+    methods: ['GET', 'POST'],
+    maxAge: 600,
+  });
   app.useGlobalPipes(
     new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }),
   );

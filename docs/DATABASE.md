@@ -18,6 +18,10 @@ The whole website is stored as data. Every page is a record with a type, a count
 | `countries`                                 | `us` (default), `uk`, `au`, `in`. Locale, hreflang, currency, path prefix, compliance                                                                               |
 | `industries`, `verticals`                   | 6 industries, 18 business types                                                                                                                                     |
 | `products`, `vertical_products`             | 48 products, each SaaS or AI-native, linked to the business types they fit                                                                                          |
+| `demo_requests`                             | Book a demo: who asked, source and campaign, the time requested. API access only                                                                                    |
+| `contact_messages`                          | Contact form messages, with the service page and intent (talk or proposal) for service enquiries. API access only                                                   |
+| `jobs`                                      | Open roles with status (draft, open, closed), salary only when publishable, and the date they expire. API access only                                               |
+| `content_records`                           | One table for events, partners, redirects, campaigns, posts, job applications, admin users and the audit log. Each kind is validated in the API. API access only    |
 | `services`                                  | Build and advise-and-run service lines                                                                                                                              |
 | Trigger functions                           | `set_updated_at`, `bump_version` (optimistic locking), `prevent_hard_delete`                                                                                        |
 
