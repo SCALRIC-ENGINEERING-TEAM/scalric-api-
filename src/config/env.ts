@@ -18,6 +18,9 @@ const schema = z.object({
   SUPABASE_ANON_KEY: z.string().optional(),
   SUPABASE_SERVICE_ROLE_KEY: z.string().optional(),
 
+  // Bearer key the admin backend presents to read the inbox. Unset leaves the admin routes closed.
+  ADMIN_API_KEY: z.string().min(32).optional(),
+
   // Queues and webhooks
   REDIS_URL: z.string().optional(),
   WEB_REVALIDATE_URL: z.string().optional(),
