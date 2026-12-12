@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const LEAD_TYPES = ['newsletter', 'demo', 'trial', 'contact', 'partner'] as const;
+export const LEAD_TYPES = ['newsletter', 'demo', 'trial', 'contact', 'partner', 'talent'] as const;
 export const COUNTRY_CODES = ['us', 'uk', 'au', 'in'] as const;
 
 /** Body of POST /v1/public/leads. Unknown fields are rejected. */

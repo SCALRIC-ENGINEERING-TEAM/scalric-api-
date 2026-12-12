@@ -14,7 +14,8 @@ export class PublicLeadsController {
   // Tighter than the global limit: 5 sign-ups a minute from one address.
   @Throttle({ default: { ttl: 60_000, limit: 5 } })
   @ApiOperation({
-    summary: 'Capture a newsletter sign-up or a demo, trial, contact or partner request',
+    summary:
+      'Capture a newsletter or talent network sign-up, or a demo, trial, contact or partner request',
   })
   async create(@Body() body: unknown): Promise<{ accepted: true }> {
     const parsed = leadSchema.safeParse(body);
