@@ -15,6 +15,10 @@ describe('leadSchema', () => {
   it('trims and lowercases the email', () => {
     expect(leadSchema.parse(valid).email).toBe('person@example.com');
   });
+  it('accepts a talent network sign-up', () => {
+    const body = { ...valid, type: 'talent', source: 'careers-talent-network' };
+    expect(leadSchema.parse(body).type).toBe('talent');
+  });
   it.each([
     ['bad email', { ...valid, email: 'nope' }],
     ['no consent', { ...valid, consent: false }],
