@@ -28,6 +28,6 @@ import { PublicLeadsController } from './public-leads.controller.js';
       },
     },
   ],
-  exports: [LeadsService],
+  exports: [LeadsService, LEADS_REPOSITORY],
 })
 export class LeadsModule {}

@@ -1,10 +1,20 @@
 import type { LeadInput } from './leads.schema.js';
 
+export interface LeadRecord {
+  type: string;
+  email: string;
+  name: string | null;
+  country: string;
+  source: string;
+  createdAt: string;
+}
+
 export const LEADS_REPOSITORY = Symbol('LEADS_REPOSITORY');
 
 export interface LeadsRepository {
   /** Saves the lead. Returns false when this person already signed up for this type. */
   create(lead: LeadInput): Promise<boolean>;
+  list(limit: number): Promise<LeadRecord[]>;
 }
 
 /**
@@ -19,6 +29,22 @@ export class MemoryLeadsRepository implements LeadsRepository {
     if (this.rows.has(key)) return Promise.resolve(false);
     this.rows.set(key, { ...lead, createdAt: new Date().toISOString() });
     return Promise.resolve(true);
+  }
+
+  list(limit: number): Promise<LeadRecord[]> {
+    return Promise.resolve(
+      [...this.rows.values()]
+        .reverse()
+        .slice(0, limit)
+        .map((r) => ({
+          type: r.type,
+          email: r.email,
+          name: r.name ?? null,
+          country: r.country,
+          source: r.source,
+          createdAt: r.createdAt,
+        })),
+    );
   }
 }
 
@@ -53,5 +79,18 @@ export class SupabaseLeadsRepository implements LeadsRepository {
     if (!res.ok) throw new Error(`Supabase insert failed with status ${res.status}`);
     const rows = (await res.json()) as unknown[];
     return rows.length > 0;
+  }
+
+  async list(limit: number): Promise<LeadRecord[]> {
+    const res = await fetch(
+      `${this.url.replace(/\/$/, '')}/rest/v1/leads?select=type,email,name,country,source,created_at&order=created_at.desc&limit=${limit}`,
+      {
+        headers: { apikey: this.serviceKey, Authorization: `Bearer ${this.serviceKey}` },
+        signal: AbortSignal.timeout(10_000),
+      },
+    );
+    if (!res.ok) throw new Error(`Supabase read failed with status ${res.status}`);
+    const rows = (await res.json()) as (Omit<LeadRecord, 'createdAt'> & { created_at: string })[];
+    return rows.map(({ created_at, ...r }) => ({ ...r, createdAt: created_at }));
   }
 }
